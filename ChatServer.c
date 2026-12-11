@@ -3,15 +3,6 @@
 *Desc: Server Side of Chat box
 *Compile: gcc -o server ChatServer.c
 ********************/
-/**********************************************
-* Filename: TCP Server.c
-* Description: Basic TCP comms
-* Author: Bob Turney
-* Date: 3/7/2024
-* Note: gcc -o Server Server.c
-* ./Client
-* ./Server
-***********************************************/
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,6 +24,7 @@ struct sockaddr_in server_addr, client_addr;
 int mysock, csock, r, n;
 socklen_t len;
 int server_init();
+//thread functions
 void *server_read(void *x);
 void *server_write(void *x);
 
@@ -46,7 +38,6 @@ int main (void){
             printf("server accept error \n");
         }
         printf("server accepted a client connection from \n");
-        //printf("Client: IP= %s port=%d", inet_ntoa(client_addr.sin_addr.s_addr),
         uint16_t tempKill = ntohs(client_addr.sin_port);
         (void)tempKill;
         printf("Client: IP= %s port=%d \n", inet_ntoa(client_addr.sin_addr),
@@ -63,7 +54,7 @@ int main (void){
     }
     return 0;
 }
-
+//Thread to continously read messages from the client side
 void *server_read(void *x){
     char ans[MAX];
     while(strcmp(ans,"C: quit")){
@@ -72,11 +63,10 @@ void *server_read(void *x){
     }
     return 0;
 }
+//Thread to continously write to the client
 void *server_write(void *x){
     char line[MAX], Sline[MAX];
     while (strcmp(line,"quit")){
-    //printf("input a line\n");
-    //printf("S: ");
     bzero(line, MAX);
     fgets(line, MAX, stdin);
     
@@ -87,14 +77,13 @@ void *server_write(void *x){
     if(n == -1){
         perror("write error");
     }
-    if(!strcmp(line,"quit")){
+    if(!strcmp(line,"quit")){ //helps ends the loop
         return 0;
     }
-    //printf("S: %s\n", line);
     }
     return 0;
 }
-
+//initiates the server
 int server_init(){
     printf("create stream socket\n");
     mysock = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -103,7 +92,6 @@ int server_init(){
     }
     printf("fill server address with host IP and Port number\n");
     server_addr.sin_family = AF_INET;
-    //inet_pton(AF_INET, SERVER_IP, &server_addr.sin_addr);
     server_addr.sin_addr.s_addr = htonl(INADDR_ANY);
     server_addr.sin_port = htons(SERVER_PORT);
     printf("bind the socket");
